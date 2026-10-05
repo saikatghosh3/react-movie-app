@@ -19,92 +19,94 @@ export const MovieCard = ({ movie, index = 0 }: MovieCardProps) => {
   const hasRating = movie.voteCount > 0;
 
   return (
-    <Link to={`/movie/${movie.id}`} className="block">
+    <Link to={`/movie/${movie.id}`} className="block h-full min-w-0" aria-label={movie.title}>
       <motion.article
-        whileHover={{ scale: 1.02, y: -4 }}
-        whileTap={{ scale: 0.98 }}
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.3) }}
         className="relative bg-gradient-to-b from-gray-800/50 to-gray-900/50 backdrop-blur-sm
                    rounded-2xl overflow-hidden shadow-xl border border-white/10
-                   group cursor-pointer h-full flex flex-col"
+                   group h-full flex flex-col cursor-pointer
+                   transition-transform duration-200 ease-out
+                   hover:-translate-y-1 hover:scale-[1.02] active:scale-[0.99]
+                   motion-reduce:transform-none"
       >
         <div className="relative overflow-hidden aspect-[2/3]">
-          <motion.img
+          <img
             src={movie.posterPath}
             alt={movie.title}
             loading="lazy"
-            className="w-full h-full object-cover"
-            transition={{ duration: 0.4 }}
+            decoding="async"
+            draggable={false}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
           />
 
           <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/20 to-transparent
-                        opacity-60 group-hover:opacity-80 transition-opacity duration-300" />
+                          opacity-60 transition-opacity duration-300 group-hover:opacity-80" />
 
-          <div className="absolute inset-0 flex items-center justify-center opacity-0
-                        group-hover:opacity-100 transition-all duration-300">
-            <motion.div
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="w-14 h-14 bg-red-500 rounded-full flex items-center justify-center
-                       shadow-2xl shadow-red-500/50"
+          <div className="absolute inset-0 hidden sm:flex items-center justify-center opacity-0
+                          group-hover:opacity-100 transition-opacity duration-300">
+            <div
+              className="w-12 h-12 sm:w-14 sm:h-14 bg-red-500 rounded-full flex items-center justify-center
+                         shadow-2xl shadow-red-500/50 transition-transform duration-200
+                         group-hover:scale-110"
             >
-              <Play className="w-6 h-6 text-white fill-white ml-0.5" />
-            </motion.div>
+              <Play className="w-5 h-5 sm:w-6 sm:h-6 text-white fill-white ml-0.5" />
+            </div>
           </div>
 
           {hasRating && (
-            <div className="absolute top-3 right-3 bg-black/90 backdrop-blur-sm rounded-lg px-2.5 py-1.5
-                         flex items-center gap-1.5 border border-white/10">
-              <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
-              <span className="text-white font-semibold text-xs">
+            <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-black/85 backdrop-blur-sm rounded-lg
+                            px-1.5 sm:px-2.5 py-1 sm:py-1.5 flex items-center gap-1 border border-white/10">
+              <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-yellow-500 fill-yellow-500" />
+              <span className="text-white font-semibold text-[10px] sm:text-xs">
                 {movie.voteAverage.toFixed(1)}
               </span>
             </div>
           )}
 
           {movie.releaseDate && (
-            <div className="absolute top-3 left-3 bg-black/90 backdrop-blur-sm rounded-lg px-2.5 py-1.5
-                         flex items-center gap-1.5 border border-white/10">
-              <Calendar className="w-3.5 h-3.5 text-red-400" />
-              <span className="text-white font-semibold text-xs">
+            <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-black/85 backdrop-blur-sm rounded-lg
+                            px-1.5 sm:px-2.5 py-1 sm:py-1.5 flex items-center gap-1 border border-white/10">
+              <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-red-400" />
+              <span className="text-white font-semibold text-[10px] sm:text-xs">
                 {new Date(movie.releaseDate).getFullYear()}
               </span>
             </div>
           )}
 
           {movie.video && (
-            <div className="absolute bottom-3 left-3 bg-red-600/90 backdrop-blur-sm rounded-md px-2 py-1
-                         text-[10px] font-bold uppercase tracking-wide text-white border border-white/10">
+            <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-red-600/90 backdrop-blur-sm
+                            rounded-md px-1.5 sm:px-2 py-0.5 sm:py-1 text-[9px] sm:text-[10px] font-bold
+                            uppercase tracking-wide text-white border border-white/10">
               Video
             </div>
           )}
         </div>
 
-        <div className="p-4 space-y-2 flex flex-col flex-1">
-          <h3 className="text-base font-bold text-white line-clamp-1 group-hover:text-red-400
-                       transition-colors duration-300">
+        <div className="p-3 sm:p-4 space-y-1.5 sm:space-y-2 flex flex-col flex-1 min-w-0">
+          <h3 className="text-sm sm:text-base font-bold text-white line-clamp-2 sm:line-clamp-1 leading-snug
+                         transition-colors duration-300 group-hover:text-red-400">
             {movie.title}
           </h3>
 
           {movie.originalLanguage && movie.originalLanguage !== 'en' && (
-            <p className="text-[10px] uppercase tracking-wide text-gray-500 font-medium">
+            <p className="hidden sm:block text-[10px] uppercase tracking-wide text-gray-500 font-medium truncate">
               {movie.originalTitle !== movie.title ? movie.originalTitle : movie.originalLanguage}
             </p>
           )}
 
-          <p className="text-gray-400 text-xs line-clamp-2 leading-relaxed flex-1">
+          <p className="hidden sm:block text-gray-400 text-xs line-clamp-2 leading-relaxed flex-1">
             {movie.overview}
           </p>
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-1.5 sm:pt-2 mt-auto">
             <div
-              className="flex items-center gap-1"
+              className="flex items-center gap-1 min-w-0"
               title={hasRating ? `${formatVoteCount(movie.voteCount)} votes` : 'Not enough votes'}
             >
               <Star
-                className={`w-3.5 h-3.5 ${hasRating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-600'}`}
+                className={`w-3.5 h-3.5 shrink-0 ${hasRating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-600'}`}
               />
               <span
                 className={`font-semibold text-xs ${
@@ -114,14 +116,14 @@ export const MovieCard = ({ movie, index = 0 }: MovieCardProps) => {
                 {hasRating ? movie.voteAverage.toFixed(1) : 'NR'}
               </span>
               {hasRating && (
-                <span className="text-[10px] text-gray-500 flex items-center gap-0.5">
+                <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] text-gray-500">
                   <Users className="w-2.5 h-2.5" />
                   {formatVoteCount(movie.voteCount)}
                 </span>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-1 justify-end">
+            <div className="hidden sm:flex flex-wrap gap-1 justify-end">
               {movie.genres.slice(0, 2).map((genre) => (
                 <span
                   key={genre}

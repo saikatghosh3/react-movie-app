@@ -5,14 +5,15 @@ import { GenrePage } from './pages/GenrePage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsOfServicePage } from './pages/TermsOfServicePage';
 import { CookiePolicyPage } from './pages/CookiePolicyPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { Footer } from './components/Footer';
-// import { Header} from './components/Header';
-
+import { RouteScrollManager } from './components/RouteScrollManager';
 
 export function App() {
   return (
     <Router>
       <div className="flex flex-col min-h-screen">
+        <RouteScrollManager />
         <div className="flex-grow">
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -21,7 +22,7 @@ export function App() {
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
             <Route path="/cookie-policy" element={<CookiePolicyPage />} />
-            {/* <Route path="/search" element={<Header />} /> */}
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>
         <Footer />

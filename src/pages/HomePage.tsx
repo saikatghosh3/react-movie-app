@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/Header';
 import { MovieGrid, MovieRow } from '../components/MovieGrid';
@@ -8,21 +8,19 @@ import { SelectMenu } from '../components/ui/SelectMenu';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { ErrorState } from '../components/ui/ErrorState';
 import { ScrollToTop } from '../components/ScrollToTop';
-import { Search, Film, X, Flame, Star, Play, Calendar, SlidersHorizontal, Globe } from 'lucide-react';
-import { tmdbApi, BROWSE_LABELS, SORT_LABELS, type SortOption } from '../services/tmdbApi';
-import { BrowseCategory, Movie } from '../types/movie';
+import { Search, X, SlidersHorizontal, Globe } from 'lucide-react';
+import { tmdbApi, SORT_LABELS, type SortOption } from '../services/tmdbApi';
+import {
+  BROWSE_TABS,
+  DEFAULT_BROWSE_CATEGORY,
+  GENRES_ANCHOR,
+  browsePath,
+  getBrowseTab,
+  isBrowseCategory
+} from '../config/navigation';
+import { Movie } from '../types/movie';
 import { getLanguage, toLanguageOptions } from '../config/browse';
 import { friendlyError } from '../utils/format';
-
-const CATEGORIES = Object.keys(BROWSE_LABELS) as BrowseCategory[];
-
-const CATEGORY_ICONS: Record<BrowseCategory, typeof Flame> = {
-  popular: Film,
-  trending: Flame,
-  top_rated: Star,
-  now_playing: Play,
-  upcoming: Calendar
-};
 
 const SORT_OPTIONS = Object.keys(SORT_LABELS).map((value) => ({
   value,
@@ -31,22 +29,18 @@ const SORT_OPTIONS = Object.keys(SORT_LABELS).map((value) => ({
 
 const LANGUAGE_OPTIONS = toLanguageOptions();
 
-const CATEGORY_SORT: Record<BrowseCategory, SortOption> = {
-  popular: 'popularity.desc',
-  trending: 'popularity.desc',
-  top_rated: 'vote_average.desc',
-  now_playing: 'primary_release_date.desc',
-  upcoming: 'primary_release_date.asc'
-};
-
 export const HomePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+
   const searchQuery = searchParams.get('search');
   const language = searchParams.get('lang') ?? '';
   const languageLabel = getLanguage(language).label;
 
-  const [category, setCategory] = useState<BrowseCategory>('popular');
-  const [sortBy, setSortBy] = useState<SortOption>('popularity.desc');
+  const categoryParam = searchParams.get('category');
+  const category = isBrowseCategory(categoryParam) ? categoryParam : DEFAULT_BROWSE_CATEGORY;
+
+  const [sortBy, setSortBy] = useState<SortOption>(getBrowseTab(category).defaultSort);
+  const [prevCategory, setPrevCategory] = useState(category);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [trending, setTrending] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,37 +50,51 @@ export const HomePage = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
 
+  const requestId = useRef(0);
+
+  if (prevCategory !== category) {
+    setPrevCategory(category);
+    setSortBy(getBrowseTab(category).defaultSort);
+    setCurrentPage(1);
+  }
+
+  const activeTab = getBrowseTab(category);
+  const activeLabel = activeTab.label;
+  const ActiveIcon = activeTab.icon;
+
   const fetchMovies = useCallback(async () => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
 
     try {
-      let data;
+      const tab = getBrowseTab(category);
+      const data = searchQuery
+        ? await tmdbApi.searchMovies(searchQuery, currentPage)
+        : language
+          ? await tmdbApi.discoverMovies(
+              {
+                language,
+                sortBy:
+                  category === 'popular' || category === 'trending' ? sortBy : tab.defaultSort,
+                minVotes: tab.minVotes
+              },
+              currentPage
+            )
+          : await tmdbApi.getMovies(category, currentPage);
 
-      if (searchQuery) {
-        data = await tmdbApi.searchMovies(searchQuery, currentPage);
-      } else if (language) {
-        data = await tmdbApi.discoverMovies(
-          {
-            language,
-            sortBy: category === 'popular' || category === 'trending' ? sortBy : CATEGORY_SORT[category],
-            minVotes: category === 'top_rated' ? 500 : undefined
-          },
-          currentPage
-        );
-      } else {
-        data = await tmdbApi.getMovies(category, currentPage);
-      }
+      if (id !== requestId.current) return;
 
       setMovies(data.movies);
       setTotalPages(data.totalPages);
       setTotalResults(data.totalResults);
     } catch (err) {
+      if (id !== requestId.current) return;
       console.error('Error fetching movies:', err);
       setError(friendlyError(err));
       setMovies([]);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [category, currentPage, language, searchQuery, sortBy]);
 
@@ -123,11 +131,11 @@ export const HomePage = () => {
     setCurrentPage(1);
   }, [searchQuery, language]);
 
-  const handleCategoryChange = (next: BrowseCategory) => {
-    setCategory(next);
-    setSortBy(CATEGORY_SORT[next]);
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const handleCategoryClick = () => {
     setCurrentPage(1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   };
 
   const handleSortChange = (value: string) => {
@@ -137,7 +145,7 @@ export const HomePage = () => {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   };
 
   const handleClearSearch = () => {
@@ -158,8 +166,6 @@ export const HomePage = () => {
     setCurrentPage(1);
   };
 
-  const activeLabel = BROWSE_LABELS[category];
-
   return (
     <div className="min-h-screen bg-gray-950">
       <Header />
@@ -167,21 +173,18 @@ export const HomePage = () => {
       <main className="relative">
         <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-b from-red-500/5 to-transparent pointer-events-none" />
 
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 relative">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12 relative">
           {!searchQuery && (
             <>
-              <div className="flex flex-wrap items-center gap-4 mb-6">
-                <div className="p-3 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl shadow-lg shadow-red-500/20">
-                  {(() => {
-                    const Icon = CATEGORY_ICONS[category];
-                    return <Icon className="w-6 h-6 text-white" />;
-                  })()}
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-5 sm:mb-6">
+                <div className="p-3 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl shadow-lg shadow-red-500/20 shrink-0">
+                  <ActiveIcon className="w-6 h-6 text-white" />
                 </div>
                 <div className="min-w-0">
-                  <h1 className="text-3xl lg:text-4xl font-bold text-white leading-tight">
+                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight break-words">
                     {language ? `${languageLabel} Movies` : `${activeLabel} Movies`}
                   </h1>
-                  <p className="text-gray-400 mt-1">
+                  <p className="text-gray-400 mt-1 text-sm sm:text-base">
                     {language
                       ? `Discover top ${languageLabel} movies`
                       : activeLabel === 'Trending'
@@ -191,45 +194,53 @@ export const HomePage = () => {
                 </div>
               </div>
 
-              <div className="flex gap-2 overflow-x-auto pb-2 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {CATEGORIES.map((item) => {
-                  const Icon = CATEGORY_ICONS[item];
-                  const isActive = item === category;
+              <nav
+                aria-label="Browse categories"
+                className="hidden lg:flex lg:flex-wrap gap-2 mb-6"
+              >
+                {BROWSE_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = tab.category === category;
+
                   return (
-                    <button
-                      key={item}
-                      onClick={() => handleCategoryChange(item)}
-                      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-200 border ${
-                        isActive
-                          ? 'bg-red-600 text-white border-red-500/40 shadow-lg shadow-red-500/20'
-                          : 'bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white border-white/5'
-                      }`}
+                    <Link
+                      key={tab.category}
+                      to={browsePath(tab.category)}
+                      onClick={handleCategoryClick}
+                      scroll={false}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`inline-flex shrink-0 items-center gap-2 px-4 py-2.5 rounded-xl
+                                  font-medium text-sm whitespace-nowrap transition-all duration-200 border ${
+                                    isActive
+                                      ? 'bg-red-600 text-white border-red-500/40 shadow-lg shadow-red-500/20'
+                                      : 'bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white border-white/5'
+                                  }`}
                     >
-                      <Icon className="w-4 h-4" />
-                      {BROWSE_LABELS[item]}
-                    </button>
+                      <Icon className="w-4 h-4 shrink-0" />
+                      {tab.label}
+                    </Link>
                   );
                 })}
-              </div>
+              </nav>
 
-              <div className="mb-8">
+              <div id={GENRES_ANCHOR} className="hidden lg:block mb-8 scroll-mt-24 lg:scroll-mt-28">
                 <GenreRail />
               </div>
 
               {!language && (
-                <div className="mb-12">
+                <div className="hidden lg:block mb-12">
                   <MovieRow title="Trending This Week" movies={trending} loading={trendingLoading} />
                 </div>
               )}
 
-              <div className="flex flex-wrap items-end gap-4 mb-6 p-4 bg-white/[0.03] border border-white/5 rounded-2xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]
+                              items-end gap-3 sm:gap-4 mb-6 p-4 bg-white/[0.03] border border-white/5 rounded-2xl">
                 <SelectMenu
                   label="Sort by"
                   value={sortBy}
                   options={SORT_OPTIONS}
                   onChange={handleSortChange}
                   icon={<SlidersHorizontal className="w-4 h-4 text-gray-400 shrink-0" />}
-                  width="min-w-[220px] flex-1 sm:max-w-xs"
                 />
 
                 <SelectMenu
@@ -239,12 +250,11 @@ export const HomePage = () => {
                   onChange={handleLanguageChange}
                   searchable
                   icon={<Globe className="w-4 h-4 text-gray-400 shrink-0" />}
-                  width="min-w-[200px] flex-1 sm:max-w-[240px]"
                 />
 
-                <p className="ml-auto text-sm text-gray-500 mb-2.5">
-                  <span className="text-white font-semibold">
-                    {totalResults.toLocaleString('en-US')}
+                <p className="text-sm text-gray-500 lg:text-right lg:mb-2.5">
+                  <span className="text-white font-semibold tabular-nums">
+                    {loading ? '—' : totalResults.toLocaleString('en-US')}
                   </span>{' '}
                   movies
                 </p>
@@ -253,20 +263,25 @@ export const HomePage = () => {
           )}
 
           {searchQuery && (
-            <div className="flex items-start gap-4 mb-10">
-              <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl shadow-lg shadow-blue-500/20">
+            <div className="flex items-start gap-3 sm:gap-4 mb-8 sm:mb-10">
+              <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl shadow-lg shadow-blue-500/20 shrink-0">
                 <Search className="w-6 h-6 text-white" />
               </div>
-              <div className="flex-1">
-                <h1 className="text-3xl lg:text-4xl font-bold text-white mb-2">Search Results</h1>
-                <p className="text-gray-400">
-                  Found <span className="text-white font-semibold">{totalResults.toLocaleString('en-US')}</span>{' '}
+              <div className="flex-1 min-w-0">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">
+                  Search Results
+                </h1>
+                <p className="text-gray-400 text-sm sm:text-base break-words">
+                  Found{' '}
+                  <span className="text-white font-semibold tabular-nums">
+                    {totalResults.toLocaleString('en-US')}
+                  </span>{' '}
                   {totalResults === 1 ? 'movie' : 'movies'} for{' '}
                   <span className="text-red-400 font-semibold">"{searchQuery}"</span>
                 </p>
                 <button
                   onClick={handleClearSearch}
-                  className="mt-4 px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white
+                  className="mt-4 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white
                            rounded-xl border border-white/5 transition-all duration-200 text-sm
                            inline-flex items-center gap-2"
                 >
@@ -287,8 +302,10 @@ export const HomePage = () => {
                 className="flex flex-col justify-center items-center h-[50vh] gap-6"
               >
                 <LoadingSpinner />
-                <p className="text-gray-400">
-                  {searchQuery ? 'Searching movies...' : `Loading ${activeLabel.toLowerCase()} movies...`}
+                <p className="text-gray-400 text-center px-4">
+                  {searchQuery
+                    ? 'Searching movies...'
+                    : `Loading ${activeLabel.toLowerCase()} movies...`}
                 </p>
               </motion.div>
             ) : error ? (

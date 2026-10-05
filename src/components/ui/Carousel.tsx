@@ -25,7 +25,7 @@ export const Carousel = ({
   showArrows = true
 }: CarouselProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const drag = useRef({ active: false, startX: 0, startScroll: 0, moved: 0 });
+  const drag = useRef({ active: false, startX: 0, startScroll: 0, moved: 0, pointerId: -1 });
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -33,21 +33,29 @@ export const Carousel = ({
   const sync = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
     setCanLeft(el.scrollLeft > 8);
-    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+    setCanRight(maxScroll > 8 && el.scrollLeft < maxScroll - 1);
   }, []);
 
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+
     sync();
     el.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync);
+
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+
     return () => {
       el.removeEventListener('scroll', sync);
       window.removeEventListener('resize', sync);
+      observer.disconnect();
     };
-  }, [sync, children]);
+  }, [sync]);
 
   const scrollBy = (direction: 1 | -1) => {
     const el = scrollRef.current;
@@ -56,25 +64,36 @@ export const Carousel = ({
     el.scrollBy({ left: direction * amount, behavior: 'smooth' });
   };
 
-  const onPointerDown = (event: ReactPointerEvent) => {
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'touch') return;
+    if (event.button !== 0) return;
     const el = scrollRef.current;
     if (!el) return;
-    drag.current = { active: true, startX: event.clientX, startScroll: el.scrollLeft, moved: 0 };
+    drag.current = {
+      active: true,
+      startX: event.clientX,
+      startScroll: el.scrollLeft,
+      moved: 0,
+      pointerId: event.pointerId
+    };
   };
 
-  const onPointerMove = (event: ReactPointerEvent) => {
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const el = scrollRef.current;
     if (!el || !drag.current.active) return;
     const delta = event.clientX - drag.current.startX;
-    drag.current.moved = Math.abs(delta);
+    drag.current.moved = Math.max(drag.current.moved, Math.abs(delta));
     if (drag.current.moved > 4) {
       setDragging(true);
       el.scrollLeft = drag.current.startScroll - delta;
     }
   };
 
-  const endDrag = () => {
+  const endDrag = (event?: ReactPointerEvent<HTMLDivElement>) => {
+    if (!drag.current.active) return;
+    if (event && scrollRef.current?.hasPointerCapture(drag.current.pointerId)) {
+      scrollRef.current.releasePointerCapture(drag.current.pointerId);
+    }
     drag.current.active = false;
     setDragging(false);
   };
@@ -107,6 +126,7 @@ export const Carousel = ({
         onPointerLeave={endDrag}
         onPointerCancel={endDrag}
         onClickCapture={onClickCapture}
+        onDragStart={(event) => event.preventDefault()}
         onKeyDown={(event) => {
           if (event.key === 'ArrowRight') {
             event.preventDefault();
@@ -119,6 +139,7 @@ export const Carousel = ({
         }}
         className={`flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory
                     [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
+                    overscroll-x-contain px-0.5 py-0.5
                     ${dragging ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
       >
         {children}
@@ -127,11 +148,13 @@ export const Carousel = ({
       {fadeEdges && (
         <>
           <div
+            aria-hidden="true"
             className={`pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-14 bg-gradient-to-r
                         from-gray-950 to-transparent transition-opacity duration-300
                         ${canLeft ? 'opacity-100' : 'opacity-0'}`}
           />
           <div
+            aria-hidden="true"
             className={`pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-14 bg-gradient-to-l
                         from-gray-950 to-transparent transition-opacity duration-300
                         ${canRight ? 'opacity-100' : 'opacity-0'}`}
@@ -142,17 +165,19 @@ export const Carousel = ({
       {showArrows && (
         <>
           <button
+            type="button"
             onClick={() => scrollBy(-1)}
             disabled={!canLeft}
-            aria-label="Scroll left"
+            aria-label={`Scroll ${ariaLabel} left`}
             className={`${arrowBase} left-1`}
           >
             <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
           <button
+            type="button"
             onClick={() => scrollBy(1)}
             disabled={!canRight}
-            aria-label="Scroll right"
+            aria-label={`Scroll ${ariaLabel} right`}
             className={`${arrowBase} right-1`}
           >
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />

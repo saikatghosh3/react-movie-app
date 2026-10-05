@@ -95,9 +95,9 @@ export const SelectMenu = ({
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            initial={{ y: -6 }}
+            animate={{ y: 0 }}
+            exit={{ y: -6 }}
             transition={{ duration: 0.15 }}
             role="listbox"
             className="absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl overflow-hidden
@@ -120,7 +120,7 @@ export const SelectMenu = ({
               </div>
             )}
 
-            <div className="max-h-64 overflow-y-auto p-1.5">
+            <div className="max-h-[min(16rem,55vh)] overflow-y-auto overscroll-contain p-1.5">
               {filtered.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-gray-500">No matches</p>
               ) : (
