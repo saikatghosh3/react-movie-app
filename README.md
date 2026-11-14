@@ -2,7 +2,7 @@
 
 # 🎬 MovieHub
 
-**ট্রেন্ডিং, জনপ্রিয় ও সেরা রেটেড সিনেমা আবিষ্কার করুন — জনরা, ভাষা ও বছর অনুযায়ী।**
+**Discover trending, popular, and top-rated movies — browse by genre, language, and year.**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel%20App-DC2626?style=for-the-badge&logo=vercel&logoColor=white)](https://react-movie-app-seven-pi.vercel.app)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -17,9 +17,9 @@
 
 ## 📖 Overview
 
-**MovieHub** একটি modern, responsive movie discovery web application। [TMDB (The Movie Database)](https://www.themoviedb.org/) API থেকে real-time ডেটা নিয়ে ব্যবহারকারীরা সিনেমা ব্রাউজ, সার্চ, ফিল্টার ও বিস্তারিত তথ্য দেখতে পারেন।
+**MovieHub** is a modern, responsive movie discovery web application. It fetches real-time data from the [TMDB (The Movie Database)](https://www.themoviedb.org/) API so users can browse, search, filter, and explore detailed movie information.
 
-প্রজেক্টটি **React + TypeScript** দিয়ে তৈরি, **Vite** বিল্ড টুল, **Tailwind CSS** স্টাইলিং এবং **Framer Motion** দিয়ে মসৃণ UI animation ব্যবহার করে। সম্পূর্ণ component-driven architecture ও URL-as-state pattern অনুসরণ করা হয়েছে — যাতে search, category ও filter state shareable ও browser-friendly থাকে।
+The app is built with **React + TypeScript**, powered by **Vite**, styled with **Tailwind CSS**, and animated with **Framer Motion**. It follows a component-driven architecture and a URL-as-state pattern, so search, category, and filter state stay shareable and browser-friendly.
 
 ---
 
@@ -36,7 +36,7 @@
 
 ## 📸 Screenshot
 
-> Screenshot যোগ করতে `assets/` ফোল্ডারে ছবি রেখে নিচের path টি আপডেট করুন।
+> To add screenshots, place images in the `assets/` folder and update the paths below.
 
 ```markdown
 ![MovieHub — Homepage](./assets/screenshot-home.png)
@@ -49,28 +49,28 @@
 
 ### 🎥 Content Discovery
 - **Browse Categories** — Popular, Trending, Top Rated, Now Playing, Upcoming
-- **Trending This Week** — হোমপেজে সাপ্তাহিক trending সিনেমার carousel row
-- **Genre Browsing** — ১৯টি জনরা অনুযায়ী সিনেমা দেখুন (ড্রপডাউন + dedicated genre page)
-- **Advanced Search** — নাম দিয়ে দ্রুত movie search
-- **Filters & Sorting** — ভাষা, বছর, minimum votes দিয়ে ফিল্টার; popularity, rating, release date, A-Z ইত্যাদি দিয়ে sort
-- **Pagination** — বড় result set নির্বিঘ্নে ব্রাউজ করুন
+- **Trending This Week** — homepage carousel of weekly trending movies
+- **Genre Browsing** — explore movies across 19 genres (dropdown + dedicated genre page)
+- **Advanced Search** — fast movie search by title
+- **Filters & Sorting** — filter by language, year, minimum votes; sort by popularity, rating, release date, A–Z, and more
+- **Pagination** — browse large result sets smoothly
 
 ### 🎞️ Movie Details
 - Backdrop hero, tagline, status badge, rating, runtime, release date
-- Overview ও production/company তথ্য
-- **Cast & Crew** — পরিচালক, লেখক, প্রযোজক ও অভিনয়শিল্পীদের তালিকা
-- **Trailer Modal** — YouTube trailer সরাসরি দেখুন
+- Overview and production/company info
+- **Cast & Crew** — directors, writers, producers, and actors
+- **Trailer Modal** — watch YouTube trailers in place
 - **Similar & Recommended** movies
-- **Watch Providers** — নির্দিষ্ট region-এ কোথায় সিনেমাটি দেখা যায় তার তালিকা
+- **Watch Providers** — where to stream or rent the movie in your region
 
 ### 🛠️ UX & Quality
 - Fully **responsive** (mobile drawer menu, adaptive grid)
-- **Loading skeletons/spinner**, error state with retry
-- **URL-as-state** — search/category/filter link করে share করা যায়
-- Smooth **page transitions** ও route scroll restoration
+- **Loading spinner**, error state with retry
+- **URL-as-state** — share search/category/filter via URL
+- Smooth **page transitions** and route scroll restoration
 - Accessible navigation (ARIA labels, focus trap, keyboard support)
 - Legal pages: Privacy Policy, Terms of Service, Cookie Policy
-- Custom 404 page
+- Custom 404 page with relevant suggestions
 
 ---
 
@@ -110,65 +110,64 @@
 | `tailwindcss`, `postcss`, `autoprefixer` | Utility-first CSS |
 | `eslint` (+ TS & React plugins) | Code quality |
 
-সম্পূর্ণ তালিকা দেখতে [`package.json`](./package.json) দেখুন।
+See [`package.json`](./package.json) for the full list.
 
 ---
 
 ## 🚀 Local Setup
 
 ### Prerequisites
-- **Node.js** 18+ ও **npm** ইনস্টল থাকতে হবে
-- একটি free [TMDB API Key](https://www.themoviedb.org/settings/api)
+- **Node.js** 18+ and **npm** installed
+- A free [TMDB API Key](https://www.themoviedb.org/settings/api)
 
 ### Steps
 
 ```bash
-# 1. Repository clone করুন
+# 1. Clone the repository
 git clone https://github.com/saikatghosh3/react-movie-app.git
 cd react-movie-app
 
-# 2. Dependencies install করুন
+# 2. Install dependencies
 npm install
 
-# 3. Environment variable সেট করুন
-#    প্রজেক্ট রুটে .env ফাইল তৈরি করুন এবং নিচের মতো বসান:
+# 3. Create a local env file at the project root:
 ```
 
-`.env` ফাইল:
+`.env` file:
 
 ```env
-VITE_TMDB_API_KEY=আপনার_tmdb_api_key_here
+VITE_TMDB_API_KEY=your_tmdb_api_key_here
 ```
 
-> 🔐 **নোট:** `.env` ফাইল `.gitignore`-এ আছে — কখনোই API key commit করবেন না। Supabase auth ব্যবহার করতে চাইলে ঐচ্ছিকভাবে `VITE_SUPABASE_URL` ও `VITE_SUPABASE_ANON_KEY` যোগ করতে পারেন।
+> 🔐 **Security:** Never commit real keys. `.env` is listed in `.gitignore`. For optional Supabase auth, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` locally only. Use `.env.example` as a template — it contains placeholders, not secrets.
 
 ```bash
-# 4. Development server চালু করুন
+# 4. Start the development server
 npm run dev
 ```
 
-ব্রাউজারে খুলুন: **http://localhost:5173**
+Open the browser at: **http://localhost:5173**
 
 ### Production Build
 
 ```bash
-npm run build      # dist/ তে optimized build
-npm run preview    # build preview দেখুন
-npm run lint       # ESLint চালু করুন
+npm run build      # optimized build in dist/
+npm run preview    # preview the production build
+npm run lint       # run ESLint
 ```
 
 ---
 
 ## 🧠 Challenges Faced
 
-প্রজেক্টটি বানানোর সময় যে মূল চ্যালেঞ্জগুলো এসেছিল:
+Key challenges encountered while building this project:
 
-1. **Race condition in API requests** — একই সাথে category, search, sort ও page বদলালে পুরনো response নতুন state-এ চলে আসত। ফলে flicker ও ভুল data দেখা যেত।
-2. **TMDB data shape ও genre mapping** — raw API response অনেক বড় ও inconsistent; `genre_ids` থেকে মানুষের পড়ার মতো নাম বানাতে হয়েছিল।
-3. **URL ও UI state sync** — browser refresh/share করলেও filter অবস্থা টিকে থাকতে হবে (URL-as-state)।
-4. **Mobile menu accessibility** — drawer-এ focus trap, Escape key ও body scroll lock ঠিকমতো কাজ করাতে হয়েছিল।
-5. **API key security** — client-side হলেও key `.env`-এ রেখে repository-তে যেন না যায় সেটা ensure করতে হয়েছিল।
-6. **Performance with large lists** — অনেক সিনেমার poster একসাথে load হলে layout shift ও slow rendering হচ্ছিল।
+1. **Race conditions in API requests** — changing category, search, sort, and page at once could apply stale responses and show flicker or wrong data.
+2. **TMDB data shape & genre mapping** — raw API payloads were large and inconsistent; `genre_ids` needed mapping to human-readable names.
+3. **URL and UI state sync** — filter state had to survive refresh and remain shareable (URL-as-state).
+4. **Mobile menu accessibility** — focus trap, Escape-to-close, and body scroll lock had to work reliably in the drawer.
+5. **API key security** — even on the client, keys must live only in `.env` and never be committed.
+6. **Performance with large lists** — many posters loading at once caused layout shift and slow rendering.
 
 ---
 
@@ -176,27 +175,27 @@ npm run lint       # ESLint চালু করুন
 
 | Challenge | Solution |
 |---|---|
-| Request race condition | `requestId` ref pattern — শুধু শেষ request-এর response state-এ apply হয় |
+| Request race condition | `requestId` ref pattern — only the latest response updates state |
 | Genre data dependency | In-memory cache + in-flight promise deduplication + static fallback list |
-| Shareable filter state | React Router `useSearchParams` দিয়ে search/category/lang URL-এ রাখা |
+| Shareable filter state | React Router `useSearchParams` keeps search/category/lang in the URL |
 | Mobile drawer a11y | Focus trap, Escape-to-close, body `overflow` lock, desktop media-query auto-close |
-| API key leak risk | সব key শুধু `VITE_*` env variable-এ; `.env` git-ignored; README-তে placeholder |
-| Slow/fragile data loading | Lazy image (`loading="lazy"`), poster fallback, `Promise.allSettled` দিয়ে parallel fetch |
-| UX polish | Framer Motion page transitions, skeleton/error/retry states, scroll restoration |
+| API key leak risk | Keys only via `VITE_*` env vars; `.env` git-ignored; README uses placeholders |
+| Slow/fragile data loading | Lazy images (`loading="lazy"`), poster fallback, `Promise.allSettled` for parallel fetches |
+| UX polish | Framer Motion transitions, loading/error/retry states, scroll restoration |
 
 ---
 
 ## 🤔 Why These Technologies?
 
-- **React 18** — component-based UI, mature ecosystem, reusable component pattern (Header, MovieCard, MovieRow ইত্যাদি)
-- **TypeScript** — TMDB-এর বড় data model নিয়ে কাজ করার সময় type safety অপরিহার্য; runtime bug অনেক কমেছে
-- **Vite** — lightning-fast HMR ও ছোট, optimized production bundle
-- **Tailwind CSS** — utility classes দিয়ে দ্রুত consistent design; custom design system (spacing, color, radius) সহজে maintain হয়
-- **React Router v6** — declarative routing + nested layout; URL state ম্যানেজমেন্ট সহজ
-- **Framer Motion** — ন্যূনতম code-এ polished micro-interactions ও page transitions
-- **TMDB API** — সমৃদ্ধ, ফ্রি movie database — details, credits, videos, watch providers সব এক জায়গায়
-- **Supabase** — future-ready auth layer; প্রয়োজন হলে email/password auth সহজে যুক্ত করা যায়
-- **Vercel** — Git push করলেই automatic deploy, zero-config SPA hosting
+- **React 18** — component-based UI, mature ecosystem, reusable patterns (Header, MovieCard, MovieRow, etc.)
+- **TypeScript** — type safety is essential for TMDB’s large data model; many runtime bugs were avoided
+- **Vite** — lightning-fast HMR and small, optimized production bundles
+- **Tailwind CSS** — fast, consistent styling with utility classes; easy to maintain a design system
+- **React Router v6** — declarative routing and straightforward URL state management
+- **Framer Motion** — polished micro-interactions and page transitions with minimal code
+- **TMDB API** — rich, free movie database — details, credits, videos, and watch providers in one place
+- **Supabase** — future-ready auth layer; email/password auth can be added when needed
+- **Vercel** — automatic deploys on git push; zero-config SPA hosting
 
 ---
 
@@ -216,7 +215,8 @@ react-movie-app/
 │   ├── utils/             # Formatting helpers
 │   ├── App.tsx            # Routes
 │   └── main.tsx           # Entry point
-├── .env                   # Local secrets (git-ignored)
+├── .env.example           # Env template (placeholders only)
+├── .env                   # Local secrets (git-ignored — do not commit)
 ├── index.html
 ├── package.json
 ├── tailwind.config.js
@@ -230,16 +230,31 @@ react-movie-app/
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Development server চালু করুন |
+| `npm run dev` | Start the development server |
 | `npm run build` | Production build (`tsc` + `vite build`) |
-| `npm run preview` | Build preview দেখুন |
-| `npm run lint` | ESLint দিয়ে code check করুন |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Check code with ESLint |
+
+---
+
+## 🔐 Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `VITE_TMDB_API_KEY` | Yes | Your TMDB API key (from TMDB account settings) |
+| `VITE_SUPABASE_URL` | No | Supabase project URL (optional auth) |
+| `VITE_SUPABASE_ANON_KEY` | No | Supabase anon key (optional auth) |
+
+**Rules:**
+- Never hardcode secrets in source files.
+- Never commit `.env`.
+- Rotate your TMDB key immediately if it was ever pushed to a public repository.
 
 ---
 
 ## 📄 License
 
-এই প্রজেক্টটি শিক্ষামূলক ও portfolio উদ্দেশ্যে তৈরি। ব্যবহারের আগে TMDB-এর [terms of use](https://www.themoviedb.org/documentation/api) মেনে নিন।
+This project is built for educational and portfolio purposes. Please follow TMDB’s [terms of use](https://www.themoviedb.org/documentation/api) before using the API.
 
 ---
 
