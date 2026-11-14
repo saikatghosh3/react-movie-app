@@ -19,7 +19,7 @@ export const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-gray-950 border-t border-gray-800 mt-auto">
+    <footer className="bg-gray-900 border-t border-white/10 mt-auto">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10">
           <div className="col-span-2 md:col-span-1 space-y-4">
@@ -85,7 +85,7 @@ export const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-8 pt-6 sm:pt-8 border-t border-gray-800 text-center text-gray-400 text-sm">
+        <div className="mt-8 pt-6 sm:pt-8 border-t border-white/10 text-center text-gray-400 text-sm">
           <p>© {currentYear} MovieHub. All rights reserved.</p>
           <p className="mt-2 text-sm">You&apos;ll get the latest updates on movies here.</p>
         </div>

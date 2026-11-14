@@ -84,23 +84,31 @@ export const MovieCard = ({ movie, index = 0 }: MovieCardProps) => {
           )}
         </div>
 
-        <div className="p-3 sm:p-4 space-y-1.5 sm:space-y-2 flex flex-col flex-1 min-w-0">
-          <h3 className="text-sm sm:text-base font-bold text-white line-clamp-2 sm:line-clamp-1 leading-snug
-                         transition-colors duration-300 group-hover:text-red-400">
+        <div className="p-3 sm:p-4 flex flex-col flex-1 min-w-0">
+          <h3
+            className="text-sm sm:text-base font-bold text-white leading-snug
+                       line-clamp-2 h-[2.5rem] sm:line-clamp-1 sm:h-[1.625rem]
+                       transition-colors duration-300 group-hover:text-red-400"
+          >
             {movie.title}
           </h3>
 
-          {movie.originalLanguage && movie.originalLanguage !== 'en' && (
-            <p className="hidden sm:block text-[10px] uppercase tracking-wide text-gray-500 font-medium truncate">
-              {movie.originalTitle !== movie.title ? movie.originalTitle : movie.originalLanguage}
-            </p>
-          )}
-
-          <p className="hidden sm:block text-gray-400 text-xs line-clamp-2 leading-relaxed flex-1">
-            {movie.overview}
+          <p className="hidden sm:block mt-1 h-4 text-[10px] uppercase tracking-wide text-gray-500 font-medium truncate">
+            {movie.originalLanguage && movie.originalLanguage !== 'en' && movie.originalTitle !== movie.title
+              ? movie.originalTitle
+              : movie.originalLanguage
+                ? movie.originalLanguage.toUpperCase()
+                : '\u00A0'}
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-1.5 sm:pt-2 mt-auto">
+          <p
+            className="mt-1.5 text-gray-400 text-xs leading-[1.375rem] line-clamp-2
+                       h-[2.75rem] overflow-hidden"
+          >
+            {movie.overview || '\u00A0'}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-2 mt-auto min-h-[1.75rem]">
             <div
               className="flex items-center gap-1 min-w-0"
               title={hasRating ? `${formatVoteCount(movie.voteCount)} votes` : 'Not enough votes'}

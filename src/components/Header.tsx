@@ -246,7 +246,7 @@ export const Header = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-[60] bg-gray-950/95 backdrop-blur-md border-b border-white/5">
+      <header className="sticky top-0 z-[60] bg-gray-900/95 backdrop-blur-md border-b border-white/10">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 sm:gap-4 h-16 lg:h-20">
             <Link
@@ -437,7 +437,7 @@ export const Header = () => {
             animate={{ x: 0 }}
             exit={{ x: 28 }}
             transition={{ type: 'tween', duration: 0.22, ease: 'easeOut' }}
-            className="lg:hidden fixed inset-0 z-[100] bg-gray-950 flex flex-col outline-none"
+            className="lg:hidden fixed inset-0 z-[100] bg-gray-900 flex flex-col outline-none"
           >
             <div className="flex items-center justify-between gap-3 h-16 shrink-0 px-4 border-b border-white/10">
               <span className="flex items-center gap-2">

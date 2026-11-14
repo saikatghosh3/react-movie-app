@@ -116,7 +116,7 @@ export const MovieDetailsPage = () => {
       <>
         <Header />
         <div className="flex justify-center items-center h-[60vh] bg-gray-950">
-          <LoadingSpinner />
+          <LoadingSpinner label="Fetching movie details…" size="lg" />
         </div>
       </>
     );

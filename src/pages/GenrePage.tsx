@@ -244,7 +244,7 @@ export const GenrePage = () => {
 
         {loading ? (
           <div className="flex justify-center items-center h-[50vh]">
-            <LoadingSpinner />
+            <LoadingSpinner label={`Loading ${genreName ? `${genreName.toLowerCase()} ` : ''}movies…`} />
           </div>
         ) : error ? (
           <ErrorState title="Could not load movies" message={error} onRetry={fetchMovies} />

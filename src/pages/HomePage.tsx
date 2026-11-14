@@ -301,12 +301,13 @@ export const HomePage = () => {
                 exit={{ opacity: 0 }}
                 className="flex flex-col justify-center items-center h-[50vh] gap-6"
               >
-                <LoadingSpinner />
-                <p className="text-gray-400 text-center px-4">
-                  {searchQuery
-                    ? 'Searching movies...'
-                    : `Loading ${activeLabel.toLowerCase()} movies...`}
-                </p>
+                <LoadingSpinner
+                  label={
+                    searchQuery
+                      ? `Searching for “${searchQuery}”…`
+                      : `Loading ${activeLabel.toLowerCase()} movies…`
+                  }
+                />
               </motion.div>
             ) : error ? (
               <motion.div key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
