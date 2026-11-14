@@ -34,14 +34,11 @@ The app is built with **React + TypeScript**, powered by **Vite**, styled with *
 
 ---
 
-## 📸 Screenshot
+## 📸 Screenshots
 
-> To add screenshots, place images in the `assets/` folder and update the paths below.
+![MovieHub homepage](./assets/screenshot-home.png)
 
-```markdown
-![MovieHub — Homepage](./assets/screenshot-home.png)
-![MovieHub — Movie Details](./assets/screenshot-details.png)
-```
+![MovieHub — Interstellar details](./assets/screenshot-details.png)
 
 ---
 
